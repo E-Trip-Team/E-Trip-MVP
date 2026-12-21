@@ -246,16 +246,7 @@ etrip/
 
 ---
 
-## Equipe
 
-| Responsável | Frente |
-|---|---|
-| **Miguel** | Backend PHP — lógica de cálculo, integração com MySQL |
-| **Lorenzo** | Estrutura de dados — Models e banco |
-| **Kaio** | Frontend — HTML, CSS, JavaScript |
-| **Paulo** | Pesquisa de dados técnicos e testes de cenários |
-
----
 
 ## Material de divulgação
 
