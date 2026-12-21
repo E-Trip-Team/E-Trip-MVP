@@ -1,0 +1,52 @@
+/* login.css — login e cadastro */
+
+.pagina-login {
+    background:
+        radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--primaria) 22%, transparent), transparent 58%),
+        var(--fundo);
+}
+
+.login-cartao {
+    max-width: 440px;
+    margin-inline: auto;
+    padding: 28px 22px;
+    border-radius: var(--raio-card-grande);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    box-shadow: var(--sombra);
+    animation: entrar-cima .55s var(--curva) both;
+}
+
+.login-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--texto-secundario);
+}
+
+.login-link a {
+    font-weight: 700;
+}
+
+.login-dica {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--texto-secundario);
+    justify-content: center;
+}
+
+@media (min-width: 900px) {
+    .login-cartao {
+        padding: 36px 32px;
+    }
+}

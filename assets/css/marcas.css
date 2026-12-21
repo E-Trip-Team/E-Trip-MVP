@@ -1,0 +1,190 @@
+/* marcas.css */
+
+.marcas-app {
+    gap: 18px;
+}
+
+.marcas-lista {
+    overflow: hidden;
+}
+
+.marcas-lista .linha-lista:last-child {
+    border-bottom: none;
+}
+
+.marcas-contador {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: var(--raio-pastilha);
+    background: var(--superficie-2);
+    color: var(--texto-secundario);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.marcas-dica {
+    text-align: center;
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+@media (max-width: 380px) {
+    .marcas-contador {
+        font-size: 11px;
+        padding: 0 8px;
+    }
+
+    .linha-lista__nome {
+        font-size: 15px;
+    }
+}
+
+@media (min-width: 900px) {
+    .marcas-app {
+        gap: 26px;
+        padding-top: 40px;
+    }
+
+    .marcas-lista {
+        max-width: 560px;
+        margin-inline: auto;
+    }
+}
+
+/* ---------- Meu carro não está na lista ---------- */
+
+.pcar-secao {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pcar-secao__topo {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.pcar-secao__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pcar-botao-novo {
+    width: 100%;
+    min-height: 48px;
+    font-size: 14px;
+}
+
+.pcar-dica,
+.pcar-vazio {
+    color: var(--texto-secundario);
+    font-size: 13px;
+}
+
+.pcar-dica {
+    font-weight: 600;
+}
+
+.pcar-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pcar-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--raio-campo);
+    background: var(--superficie-3);
+    border: 1px solid var(--borda);
+}
+
+.pcar-card__foto {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: var(--superficie-2);
+    padding: 4px;
+}
+
+.pcar-card__corpo {
+    display: flex;
+    flex: 1 1 180px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pcar-card__nome {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.pcar-card__etiqueta {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: var(--raio-pastilha);
+    background: var(--superficie-2);
+    color: var(--primaria-escura);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.pcar-card__detalhe,
+.pcar-card__especs {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.pcar-card__acoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+}
+
+.pcar-card__form {
+    display: contents;
+}
+
+.pcar-acao {
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 13px;
+}
+
+#pcar-form .campo {
+    margin-bottom: 14px;
+}
+
+.pcar-linha-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#pcar-form .botao--grande {
+    min-height: 56px;
+}
+
+@media (max-width: 360px) {
+    .pcar-linha-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .pcar-acao {
+        font-size: 12px;
+    }
+}

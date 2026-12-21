@@ -1,0 +1,100 @@
+/* ============================================================
+   tema.css — variáveis do ETRIP (cores extraídas do style.css)
+   Valores: claro (padrão) e escuro. "auto" segue o sistema.
+   ============================================================ */
+
+:root,
+:root[data-tema="claro"] {
+    --primaria: #1e88e5;
+    --primaria-forte: #1565c0;
+    --primaria-escura: #0d47a1;
+    --destaque: #43a047;
+
+    --fundo: #eef7ff;
+    --superficie: #ffffff;
+    --superficie-2: #d6ecff;
+    --superficie-3: #f7fbff;
+
+    --texto: #081f4a;
+    --texto-secundario: #4a6a94;
+    --borda: #d6ecff;
+
+    --sucesso: #43a047;
+    --sucesso-suave: #e8f5e9;
+    --alerta: #c77800;
+    --alerta-suave: #fff8e1;
+    --erro: #c62828;
+    --erro-suave: #ffebee;
+
+    --sombra: 0 18px 40px -18px rgba(8, 31, 74, .45);
+    --sombra-forte: 0 22px 48px -16px rgba(8, 31, 74, .55);
+    --curva: cubic-bezier(.22, 1, .36, 1);
+
+    --raio-card: 24px;
+    --raio-card-grande: 28px;
+    --raio-campo: 16px;
+    --raio-pastilha: 999px;
+
+    --toque-min: 48px;
+    --borda-foco: 3px;
+}
+
+:root[data-tema="escuro"] {
+    --primaria: #5fa8ff;
+    --primaria-forte: #7bb8ff;
+    --primaria-escura: #9fc6ff;
+    --destaque: #66bb6a;
+
+    --fundo: #0d1b2e;
+    --superficie: #16243d;
+    --superficie-2: #11203a;
+    --superficie-3: #182a46;
+
+    --texto: #eef3fb;
+    --texto-secundario: #a7b9d6;
+    --borda: #22314d;
+
+    --sucesso: #66bb6a;
+    --sucesso-suave: #1b3a2a;
+    --alerta: #ffb300;
+    --alerta-suave: #3d3218;
+    --erro: #ef5350;
+    --erro-suave: #412126;
+
+    --sombra: 0 18px 40px -18px rgba(0, 0, 0, .7);
+    --sombra-forte: 0 22px 48px -16px rgba(0, 0, 0, .8);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-tema="auto"] {
+        --primaria: #5fa8ff;
+        --primaria-forte: #7bb8ff;
+        --primaria-escura: #9fc6ff;
+        --destaque: #66bb6a;
+
+        --fundo: #0d1b2e;
+        --superficie: #16243d;
+        --superficie-2: #11203a;
+        --superficie-3: #182a46;
+
+        --texto: #eef3fb;
+        --texto-secundario: #a7b9d6;
+        --borda: #22314d;
+
+        --sucesso: #66bb6a;
+        --sucesso-suave: #1b3a2a;
+        --alerta: #ffb300;
+        --alerta-suave: #3d3218;
+        --erro: #ef5350;
+        --erro-suave: #412126;
+
+        --sombra: 0 18px 40px -18px rgba(0, 0, 0, .7);
+        --sombra-forte: 0 22px 48px -16px rgba(0, 0, 0, .8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --curva: linear;
+    }
+}

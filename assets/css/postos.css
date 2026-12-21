@@ -1,0 +1,116 @@
+/* postos.css — página de carregadores por perto */
+
+.postos-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.postos-filtros .campo {
+    margin-bottom: 6px;
+}
+
+.postos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.posto-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.posto-card__topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.posto-card__nome {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.posto-status {
+    flex: none;
+    padding: 6px 10px;
+    border-radius: var(--raio-pastilha);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.posto-status--ok {
+    background: var(--sucesso-suave);
+    color: var(--sucesso);
+}
+
+.posto-status--erro {
+    background: var(--erro-suave);
+    color: var(--erro);
+}
+
+.posto-status--neutro {
+    background: var(--superficie-2);
+    color: var(--texto-secundario);
+}
+
+.posto-card__distancia {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primaria-escura);
+}
+
+.posto-card__endereco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--texto-secundario);
+}
+
+.posto-card__endereco .btn-copiar {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.posto-card__localidade {
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+.posto-card__conectores {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: var(--raio-campo);
+    background: var(--superficie-3);
+    border: 1px solid var(--borda);
+}
+
+.posto-card__conectores li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.posto-card__conectores span {
+    color: var(--texto-secundario);
+    white-space: nowrap;
+}
+
+.posto-card > .botao {
+    align-self: flex-start;
+}
