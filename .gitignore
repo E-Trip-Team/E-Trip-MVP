@@ -1,0 +1,6 @@
+# Chaves locais de APIs (ORS, OCM, tiles) — nunca versionar
+config/chaves.php
+
+# Arquivos locais do sistema
+.DS_Store
+*.log
