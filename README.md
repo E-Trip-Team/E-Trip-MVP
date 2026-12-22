@@ -96,9 +96,9 @@ Abra `http://127.0.0.1:8000`. Para regenerar os dumps quando o banco mudar: `php
 
 ---
 
-## Etapa A + Etapa 2 — versão atual (branch `nova-fase`)
+## Versão atual (branch `nova-fase`)
 
-> A Etapa A criou a casca mobile-first. A Etapa 2 trocou o placeholder por mapa Leaflet e ligou o cálculo a OpenRouteService e Open Charge Map, com cache no MySQL e fallback local avisado. A Etapa 3 unificou o cálculo em `CalculoServico` e acrescentou planejamento de múltiplas paradas, com piso de 10% de reserva, cartões, linha do tempo e carregadores da região no mapa. `Resultado.php` agora delega ao cálculo único; a branch `versao-estavel` permanece intacta.
+> O projeto criou a casca mobile-first, trocou o placeholder por mapa Leaflet e ligou o cálculo a OpenRouteService e Open Charge Map, com cache no MySQL e fallback local avisado. O cálculo foi unificado em `CalculoServico` e acrescentou planejamento de múltiplas paradas, com piso de 10% de reserva, cartões, linha do tempo e carregadores da região no mapa. `Resultado.php` agora delega ao cálculo único; a branch `versao-estavel` permanece intacta.
 
 **Fluxo:** `login.php` → `marcas.php` → `modelos.php` → `index.php`. O login é **opcional**: o botão "Continuar sem login" entra como visitante sem exigir e-mail/senha. Histórico exige conta e redireciona para o login. No menu, "Início" leva ao planejador sem passar pela escolha de carro e "Histórico" só aparece para usuários logados. O carro escolhido fica salvo em `usuarios.carro_id` e é restaurado a cada login.
 
@@ -126,7 +126,7 @@ Abra `http://127.0.0.1:8000`. Para regenerar os dumps quando o banco mudar: `php
 
 **Limites e fallback:** cada endpoint aceita no máximo 20 requisições por minuto por sessão (`geocoding` usa 30). Cache é consultado antes da API; timeout de 4 s; na falha, o local é usado com `fonte=local`, aviso legível e classificação no máximo "com atenção". Cada cálculo consulta no máximo 20 regiões de carregadores (cache de 6 h por região); o corredor eliminatório é 3 km preferido / 8 km máximo e a busca usa passos de 40 km com raio de 20 km para não deixar lacunas. Se a rota falhar e não houver uma das 7 cidades antigas, o cálculo devolve "Não foi possível planejar com segurança agora." Sem distância inventada.
 
-**Etapa 3 (concluída):** `Resultado.php` e `api/calcular.php` usam a mesma função de cálculo. `ParadasServico` percorre a geometria `[lat, lon]`, pede a classificação de cada trecho ao cálculo antigo e aplica por cima o fator de segurança 1.15, o piso de 10%, o teto de 80%, desvio, posto reserva em cada parada, recuo em passos de 10 km e limite de 15 paradas. O plano é otimizado com passo de bateria de 5%, conferido pela rota real com as paradas e auditado de forma independente (bateria <10%, ordem/corredor, compatibilidade, status e somas divergentes rejeitam o plano). Sem posto seguro a viagem aparece como "Inviável com segurança"; nunca é sugerida como segura. Cobrança e notificações push seguem fora do escopo, com texto honesto e sem promessa de data.
+**Cálculo e multiparadas:** `Resultado.php` e `api/calcular.php` usam a mesma função de cálculo. `ParadasServico` percorre a geometria `[lat, lon]`, pede a classificação de cada trecho ao cálculo antigo e aplica por cima o fator de segurança 1.15, o piso de 10%, o teto de 80%, desvio, posto reserva em cada parada, recuo em passos de 10 km e limite de 15 paradas. O plano é otimizado com passo de bateria de 5%, conferido pela rota real com as paradas e auditado de forma independente (bateria <10%, ordem/corredor, compatibilidade, status e somas divergentes rejeitam o plano). Sem posto seguro a viagem aparece como "Inviável com segurança"; nunca é sugerida como segura. Cobrança e notificações push seguem fora do escopo, com texto honesto e sem promessa de data.
 
 **Carros personalizados:** `marcas.php` tem a seção "Meu carro não está na lista" com formulário validado (bateria 10–250 kWh, autonomia 50–1000 km, potência 3–400 kW), CSRF, escape e prepared statements. Visitantes guardam o carro só na sessão e veem o aviso "Entre para guardar seu carro"; quem entra passa a salvar em `carros_personalizados`, visível apenas ao dono. O carro personalizado vira o carro selecionado e segue para o mapa. A imagem padrão é `/assets/img/carros/nonecar.png`. O SQL está em `SQL/migracao_v4.sql` e não foi executado automaticamente.
 
@@ -217,7 +217,7 @@ UPDATE usuarios SET is_admin = 1 WHERE email = 'seuemail@exemplo.com';
 
 ## Estrutura de arquivos
 
-A Etapa A separa ponto de entrada, código e legado; a Etapa 2 acrescenta os serviços de integração. As URLs públicas não mudaram: `router.php` traduz `/login.php`, `/admin.php`, `/api/*`, `/postos.php` etc. para os arquivos dentro de `public/`.
+O projeto separa ponto de entrada, código e legado, e acrescenta os serviços de integração. As URLs públicas não mudaram: `router.php` traduz `/login.php`, `/admin.php`, `/api/*`, `/postos.php` etc. para os arquivos dentro de `public/`.
 
 ```
 etrip/
@@ -237,7 +237,7 @@ etrip/
 │   ├── ajuda/              suporte.php, termos.php, privacidade.php
 │   └── api/                calcular.php, geocoding.php, postos.php, tema.php
 │
-├── backend/                Serviços da Etapa 2 (bloqueados por HTTP)
+├── backend/                Serviços de integração (bloqueados por HTTP)
 │   ├── servicos/           HttpServico, CacheServico, CoordenadaServico,
 │   │                       GeocodingServico, RotaServico, PostosServico,
 │   │                       ViagemServico, ParadasServico, CompatibilidadeServico,
@@ -253,7 +253,7 @@ etrip/
 ├── config/
 │   └── chaves.php          Chaves locais (ignorado pelo Git; nunca enviado ao navegador)
 │
-├── src/                    Código da Etapa A
+├── src/                    Código principal
 │   ├── auth.php            Sessão, visitante, carro e plano
 │   ├── Infra/Query.php     Conexão PDO com o MySQL
 │   ├── Modelos/            CarroModel.php, HistoricoModel.php
