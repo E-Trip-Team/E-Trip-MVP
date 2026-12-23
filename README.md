@@ -4,13 +4,101 @@ Sistema de planejamento de viagem para carros elétricos no Espírito Santo.
 
 Projeto desenvolvido para a feira de tecnologia da escola — Ensino Médio Técnico em Informática para Internet (1º IM01-EMI-IPI). Marca/assinatura do grupo: **SGX**.
 
-**Prazo de entrega:** 13/11
+---
+
+## Instalação passo a passo (em outro computador)
+
+> Guia rápido para rodar o ETRIP do zero. Detalhes e solução de problemas também estão em `database/LEIA-ME.md`.
+
+**1. Pré-requisitos**
+- PHP 8.x com `pdo_mysql`, `curl` e `mbstring`
+- MySQL 8.0+
+- Opcional: MySQL Workbench ou phpMyAdmin
+- Navegador moderno
+
+**2. Copie/clone o projeto**
+Mantenha todas as pastas, principalmente `assets/` (imagens, CSS, JS e Leaflet local), `database/`, `config/`, `src/`, `backend/`, `public/`, `App/` e `SQL/`.
+
+**3. Crie o banco de dados**
+Charset `utf8mb4`, collation `utf8mb4_unicode_ci`, nome sugerido `etrip`:
+
+```bash
+mysql -u SEU_USUARIO -p -e "CREATE DATABASE IF NOT EXISTS etrip CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+No Workbench: *Server → Create Schema* (`etrip`, `utf8mb4` / `utf8mb4_unicode_ci`). No phpMyAdmin: *Databases → Create database*.
+
+**4. Importe o SQL**
+Escolha um dos dois arquivos de `database/`:
+- `etrip_estrutura_e_seed.sql` — **recomendado para subir do zero**: estrutura + catálogo (`marcas`, `carros`, `postos_recarga`, `configuracoes`); sem usuários nem histórico.
+- `etrip_completo.sql` — **uso pessoal**: contém estrutura + todos os dados reais (e-mails, hashes de senha, histórico, cache). Não compartilhe.
+
+Pela linha de comando (a senha é pedida interativamente; não use `-pSUA_SENHA`):
+
+```bash
+mysql -u SEU_USUARIO -p etrip < database/etrip_estrutura_e_seed.sql
+```
+
+Pelo phpMyAdmin: selecione `etrip` → aba **Import** → escolha o `.sql` → charset `utf8mb4` → **Go**.
+Pelo Workbench: **Server → Data Import** → *Import from Self-Contained File* → selecione o `.sql` → *Default Target Schema*: `etrip` → **Start Import**.
+
+> Os `.sql` já trazem `CREATE DATABASE IF NOT EXISTS \`etrip\`` e `USE \`etrip\``. Para usar outro nome de banco, altere essas duas linhas antes de importar e ajuste `$dbname` no passo 5.
+
+Conferência: `carros = 33`, `marcas = 12`, `postos_recarga = 42`, `configuracoes = 1` e a view `simulacoes` presente.
+
+**5. Ajuste a conexão com o MySQL em `src/Infra/Query.php`**
+Abra `src/Infra/Query.php` e edite somente as quatro variáveis de `conectarBanco()` para a sua máquina: `$host` (ex.: `localhost` ou `127.0.0.1`), `$dbname` (nome do banco, ex.: `etrip`), `$usuario` e `$senha` do seu MySQL. Não altere o PDO (`charset=utf8mb4`) e **não coloque essas credenciais em logs, commits ou arquivos compartilhados**.
+
+**6. Onde colocar as chaves e API keys (`config/chaves.php`)**
+Crie o arquivo `config/chaves.php` na pasta `config/` (ele está no `.gitignore`, para não ir para o Git) com as chaves que você obtiver nos provedores:
+
+```php
+<?php
+// OpenRouteService (geocoding, autocomplete e rotas): https://openrouteservice.org/dev/#/signup
+define('ORS_KEY', 'SUA_CHAVE_ORS');
+
+// Open Charge Map (carregadores próximos): https://openchargemap.org/site/develop/api
+define('OCM_KEY', 'SUA_CHAVE_OCM');
+
+// Opcional: provedor próprio de tiles de mapa (use {key} na URL)
+// define('TILES_URL', 'https://seu-provedor/{key}/{z}/{x}/{y}.png');
+// define('TILES_KEY', 'SUA_CHAVE_TILES');
+// define('TILES_ATTRIBUTION', 'Atribuição do provedor');
+// define('TILES_MAX_ZOOM', 19);
+```
+
+- `ORS_KEY` — rotas e busca de endereços (`api/calcular.php`, `api/geocoding.php`).
+- `OCM_KEY` — postos de recarga reais da região (`api/postos.php`).
+- `TILES_KEY` / `TILES_URL` — só se usar um provedor de mapa próprio; sem isso, o Leaflet usa os tiles padrão do OSM.
+
+**Sem chaves o sistema continua funcionando** com fallback local (7 cidades do ES, postos cadastrados) e avisa na tela. As chaves nunca são enviadas ao navegador nem gravadas em logs/JSON/HTML.
+
+**7. Confira as imagens**
+Verifique `assets/img/`, `assets/img/carrosimg/` (fotos dos carros), `assets/img/marcas/` (logos) e `assets/img/carros/` (`nonecar.png` padrão). Se faltar alguma, copie a pasta `assets/` inteira.
+
+**8. Crie o primeiro administrador**
+O dump de seed não cria usuários. Acesse `/cadastro.php`, crie sua conta e promova-a no MySQL:
+
+```sql
+UPDATE usuarios SET is_admin = 1 WHERE email = 'seuemail@exemplo.com';
+```
+
+Depois faça login novamente: o link **Admin** aparece no menu. Nunca insira senha em texto puro via SQL; o cadastro já salva o hash.
+
+**9. Rode o projeto**
+Na raiz:
+
+```bash
+php -S 127.0.0.1:8000 router.php
+```
+
+Abra `http://127.0.0.1:8000`. Para regenerar os dumps quando o banco mudar: `php database/exportar.php` (sem passar senha por argumento).
 
 ---
 
-## Etapa A + Etapa 2 — versão atual (branch `nova-fase`)
+## Versão atual (branch `nova-fase`)
 
-> A Etapa A criou a casca mobile-first. A Etapa 2 trocou o placeholder por mapa Leaflet e ligou o cálculo a OpenRouteService e Open Charge Map, com cache no MySQL e fallback local avisado. A Etapa 3 unificou o cálculo em `CalculoServico` e acrescentou planejamento de múltiplas paradas, com piso de 10% de reserva, cartões, linha do tempo e carregadores da região no mapa. `Resultado.php` agora delega ao cálculo único; a branch `versao-estavel` permanece intacta.
+> O projeto criou a casca mobile-first, trocou o placeholder por mapa Leaflet e ligou o cálculo a OpenRouteService e Open Charge Map, com cache no MySQL e fallback local avisado. O cálculo foi unificado em `CalculoServico` e acrescentou planejamento de múltiplas paradas, com piso de 10% de reserva, cartões, linha do tempo e carregadores da região no mapa. `Resultado.php` agora delega ao cálculo único; a branch `versao-estavel` permanece intacta.
 
 **Fluxo:** `login.php` → `marcas.php` → `modelos.php` → `index.php`. O login é **opcional**: o botão "Continuar sem login" entra como visitante sem exigir e-mail/senha. Histórico exige conta e redireciona para o login. No menu, "Início" leva ao planejador sem passar pela escolha de carro e "Histórico" só aparece para usuários logados. O carro escolhido fica salvo em `usuarios.carro_id` e é restaurado a cada login.
 
@@ -34,11 +122,11 @@ Projeto desenvolvido para a feira de tecnologia da escola — Ensino Médio Téc
 
 **Para rodar:** `php -S 127.0.0.1:8000 router.php`. A raiz `/` e `/index.php` usam `paginaInicial()` (`src/auth.php`): logado com carro → `index.php`, logado sem carro → `marcas.php`, visitante com carro → `index.php`, visitante sem carro → `login.php`. A decisão é um `require` interno, sem `Location`, para evitar laços. Em Apache/Nginx, o `index.php` da raiz chama a mesma função. O roteador entrega `assets/` (incluindo imagens), `api/` sempre em JSON e `Resultado.php`; pastas internas e `404.php` só aparecem para URLs inexistentes.
 
-**Chaves (opcionais):** `config/chaves.php` está fora do Git e define `ORS_KEY`, `OCM_KEY` e, se um provedor de tiles próprio for usado, `TILES_URL`/`TILES_KEY`/`TILES_ATTRIBUTION`/`TILES_MAX_ZOOM`. Sem chaves, o sistema usa geocoding/fallback e dados locais das 7 cidades e avisa na tela. Nenhuma chave é escrita em logs, respostas JSON, HTML ou JavaScript — só a URL de tiles autorizada pode chegar ao navegador, e mesmo assim apenas quando configurada.
+**Chaves (opcionais):** `config/chaves.php` está listado no `.gitignore` e define `ORS_KEY`, `OCM_KEY` e, se um provedor de tiles próprio for usado, `TILES_URL`/`TILES_KEY`/`TILES_ATTRIBUTION`/`TILES_MAX_ZOOM`. Sem chaves, o sistema usa geocoding/fallback e dados locais das 7 cidades e avisa na tela. Nenhuma chave é escrita em logs, respostas JSON, HTML ou JavaScript — só a URL de tiles autorizada pode chegar ao navegador, e mesmo assim apenas quando configurada.
 
 **Limites e fallback:** cada endpoint aceita no máximo 20 requisições por minuto por sessão (`geocoding` usa 30). Cache é consultado antes da API; timeout de 4 s; na falha, o local é usado com `fonte=local`, aviso legível e classificação no máximo "com atenção". Cada cálculo consulta no máximo 20 regiões de carregadores (cache de 6 h por região); o corredor eliminatório é 3 km preferido / 8 km máximo e a busca usa passos de 40 km com raio de 20 km para não deixar lacunas. Se a rota falhar e não houver uma das 7 cidades antigas, o cálculo devolve "Não foi possível planejar com segurança agora." Sem distância inventada.
 
-**Etapa 3 (concluída):** `Resultado.php` e `api/calcular.php` usam a mesma função de cálculo. `ParadasServico` percorre a geometria `[lat, lon]`, pede a classificação de cada trecho ao cálculo antigo e aplica por cima o fator de segurança 1.15, o piso de 10%, o teto de 80%, desvio, posto reserva em cada parada, recuo em passos de 10 km e limite de 15 paradas. O plano é otimizado com passo de bateria de 5%, conferido pela rota real com as paradas e auditado de forma independente (bateria <10%, ordem/corredor, compatibilidade, status e somas divergentes rejeitam o plano). Sem posto seguro a viagem aparece como "Inviável com segurança"; nunca é sugerida como segura. Cobrança e notificações push seguem fora do escopo, com texto honesto e sem promessa de data.
+**Cálculo e multiparadas:** `Resultado.php` e `api/calcular.php` usam a mesma função de cálculo. `ParadasServico` percorre a geometria `[lat, lon]`, pede a classificação de cada trecho ao cálculo antigo e aplica por cima o fator de segurança 1.15, o piso de 10%, o teto de 80%, desvio, posto reserva em cada parada, recuo em passos de 10 km e limite de 15 paradas. O plano é otimizado com passo de bateria de 5%, conferido pela rota real com as paradas e auditado de forma independente (bateria <10%, ordem/corredor, compatibilidade, status e somas divergentes rejeitam o plano). Sem posto seguro a viagem aparece como "Inviável com segurança"; nunca é sugerida como segura. Cobrança e notificações push seguem fora do escopo, com texto honesto e sem promessa de data.
 
 **Carros personalizados:** `marcas.php` tem a seção "Meu carro não está na lista" com formulário validado (bateria 10–250 kWh, autonomia 50–1000 km, potência 3–400 kW), CSRF, escape e prepared statements. Visitantes guardam o carro só na sessão e veem o aviso "Entre para guardar seu carro"; quem entra passa a salvar em `carros_personalizados`, visível apenas ao dono. O carro personalizado vira o carro selecionado e segue para o mapa. A imagem padrão é `/assets/img/carros/nonecar.png`. O SQL está em `SQL/migracao_v4.sql` e não foi executado automaticamente.
 
@@ -129,7 +217,7 @@ UPDATE usuarios SET is_admin = 1 WHERE email = 'seuemail@exemplo.com';
 
 ## Estrutura de arquivos
 
-A Etapa A separa ponto de entrada, código e legado; a Etapa 2 acrescenta os serviços de integração. As URLs públicas não mudaram: `router.php` traduz `/login.php`, `/admin.php`, `/api/*`, `/postos.php` etc. para os arquivos dentro de `public/`.
+O projeto separa ponto de entrada, código e legado, e acrescenta os serviços de integração. As URLs públicas não mudaram: `router.php` traduz `/login.php`, `/admin.php`, `/api/*`, `/postos.php` etc. para os arquivos dentro de `public/`.
 
 ```
 etrip/
@@ -149,7 +237,7 @@ etrip/
 │   ├── ajuda/              suporte.php, termos.php, privacidade.php
 │   └── api/                calcular.php, geocoding.php, postos.php, tema.php
 │
-├── backend/                Serviços da Etapa 2 (bloqueados por HTTP)
+├── backend/                Serviços de integração (bloqueados por HTTP)
 │   ├── servicos/           HttpServico, CacheServico, CoordenadaServico,
 │   │                       GeocodingServico, RotaServico, PostosServico,
 │   │                       ViagemServico, ParadasServico, CompatibilidadeServico,
@@ -165,7 +253,7 @@ etrip/
 ├── config/
 │   └── chaves.php          Chaves locais (ignorado pelo Git; nunca enviado ao navegador)
 │
-├── src/                    Código da Etapa A
+├── src/                    Código principal
 │   ├── auth.php            Sessão, visitante, carro e plano
 │   ├── Infra/Query.php     Conexão PDO com o MySQL
 │   ├── Modelos/            CarroModel.php, HistoricoModel.php
